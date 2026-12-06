@@ -218,19 +218,21 @@ function moveTable(corners, coord, size) {
   return table;
 }
 
+/** A pruning table by breadth-first search: table[i] is the fewest moves from 0 to i. Queue-based: each state is expanded once. */
 function pruningTable(size, moves, next) {
   const table = new Uint8Array(size).fill(255);
   table[0] = 0;
-  let done = 1;
-  for (let depth = 0; done < size; depth++) {
-    for (let i = 0; i < size; i++) {
-      if (table[i] !== depth) continue;
-      for (const m of moves) {
-        const j = next(i, m);
-        if (table[j] === 255) {
-          table[j] = depth + 1;
-          done++;
-        }
+  const queue = new Int32Array(size);
+  let head = 0, tail = 0;
+  queue[tail++] = 0;
+  while (head < tail) {
+    const i = queue[head++];
+    const d = table[i] + 1;
+    for (let k = 0; k < moves.length; k++) {
+      const j = next(i, moves[k]);
+      if (table[j] === 255) {
+        table[j] = d;
+        queue[tail++] = j;
       }
     }
   }
